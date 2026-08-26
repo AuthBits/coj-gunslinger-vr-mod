@@ -1,51 +1,55 @@
-# CoJ Gunslinger VR
+# coj-gunslinger-vr-mod
 
-A VR conversion mod for **Call of Juarez: Gunslinger (2013)** — the goal is
-stereo rendering and 6DOF head tracking, and ideally motion-controlled
-gunplay, built on the game's **Chrome Engine 5 / Direct3D 9** foundation.
+Release-gated home of the CoJ Gunslinger VR mod. Nothing lives here until it
+has been proven in the live game (see the PLAYBOOK in
+`coj-gunslinger-vr-engine-research`).
 
-> **Status: Phase 0 (static recon) complete — no mod code written yet,
-> nothing released.** This repository will hold **releases only**; watch it
-> if you want to know the moment there is something to try. **Ask before
-> pushing here** — that is the push-gate for this repo.
+## Graduated components
 
-## What this will be
+### `phase1-proxy/` — winmm.dll proxy foothold (v0.1) — **GRADUATED 2026-08-26**
 
-CoJ Gunslinger runs Techland's Chrome Engine 5 on Direct3D 9 (32-bit
-process), and it is the first VR conversion attempted for that engine. The
-expected shape (per the
-[engine dossier](https://github.com/AuthBits/coj-gunslinger-vr-engine-research/blob/main/ENGINE-DOSSIER.md)): a 32-bit proxy-DLL foothold
-(`winmm.dll`), a hook on the D3D9 boundary, stereo rendering — ideally
-riding the engine's **built-in NVIDIA 3D Vision per-eye path** if it proves
-out — per-eye submission to SteamVR/OpenXR, then head tracking, then
-controllers. The go/no-go milestone is **owning the rail-driven camera**
-(Phase 4 of the playbook); nothing here is built until that is proven.
+A 32-bit `winmm.dll` proxy that the game loads in place of the system DLL.
+Every one of the 192 exports of the target machine's `winmm.dll`
+(Win11 26200.9168, `SysWOW64`) is forwarded to the real DLL; nothing else
+happens yet. It is 100% fail-safe: forwarding is always on, no target →
+return 0, logging swallows all errors, `DllMain` always returns TRUE.
 
-## What you will need
+**Why winmm**: the game imports it directly (11 functions: 4× `time*`,
+7× `mmio*`), it is named-export-only, and it loads early — a perfect first
+hook surface for instrumenting the engine's load sequence (Phase 2).
 
-- Your own legitimate copy of **Call of Juarez: Gunslinger** (this mod
-  contains **no** game files).
-- A PC VR headset (target runtime: SteamVR/OpenVR or OpenXR, in line with
-  the rest of the flat2VR scene).
+**Live proof** (3/3 clean launches, full play session on launch 1):
+`coj-gunslinger-vr-dev-archive/evidence/phase1-3-launch-exit-criterion.log`
 
-## The six repositories for CoJ Gunslinger VR
+```
+[info] === CoJGunslinger VR mod — winmm proxy v0.1 (Phase 1 foothold) ===
+[info] pid 43132, proxy base 6FD30000, config log_level=1
+[info] real winmm at 74580000 — resolved 192/192 exports
+```
 
-Everything for this game lives in six repositories, each with one job — so
-you always know where to look. You are in **coj-gunslinger-vr-mod**.
-(GitHub remotes created 2026-08-25.)
+## Building
 
-| Repository | What lives here |
-| --- | --- |
-| **[coj-gunslinger-vr-mod](https://github.com/AuthBits/coj-gunslinger-vr-mod)** ← you are here | The mod itself — once code exists, it lands here. **Releases only; ask before pushing.** |
-| [coj-gunslinger-vr-dev-archive](https://github.com/AuthBits/coj-gunslinger-vr-dev-archive) | Full development history — snapshots, probes, dead ends, raw recon. |
-| [coj-gunslinger-vr-modding-notes](https://github.com/AuthBits/coj-gunslinger-vr-modding-notes) | Readable field notes / progress ledger. |
-| [coj-gunslinger-vr-staging](https://github.com/AuthBits/coj-gunslinger-vr-staging) 🔒 | **Private** — unverified WIP builds, cross-machine handoff. |
-| [coj-gunslinger-vr-engine-research](https://github.com/AuthBits/coj-gunslinger-vr-engine-research) | Distilled engine reference (dossier) + reusable VR RE playbook. |
-| [coj-gunslinger-vr-external-research](https://github.com/AuthBits/coj-gunslinger-vr-external-research) | Ongoing public-research leads, gathered separately from hands-on modding work. |
+`src/export_list.inc` is the ground truth for the **target machine** (see
+header comment; regenerate on the target with
+`src/tools/gen_exports.py <path-to-32-bit-winmm.dll>`, then `src/tools/gen_def.py`).
 
-## Contributing & policy
+- **Linux (current workflow)**: `./build.sh` — cross-compiles with
+  `i686-w64-mingw32-gcc` (Debian/Ubuntu: `sudo apt install mingw-w64`).
+  Produces `build/winmm.dll` (PE32 i386, static, imports only KERNEL32 + msvcrt).
+- **Windows**: `build.bat` — needs an i686 MinGW-w64 `gcc` on PATH. If no
+  native toolchain is available, the Linux cross-build is the supported path.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) — how we credit and link sources, our
-**study-everything-public but write-our-own-code** rule (we copy no one else's
-source code or files, any license or price), the terms for reusing our work
-(free, with credit), and how to request a correction or removal.
+## Installing (test)
+
+1. Copy `build/winmm.dll` into the game directory
+   (next to `CoJGunslinger.exe`). App-dir DLLs shadow the system one.
+2. Optional: `vr_mod.ini` next to the DLL (log level etc.).
+3. Launch the game. Log: `coj_vr_mod.log` in the game dir (falls back to
+   `%TEMP%` if the dir is not writable).
+
+**Removal**: delete `winmm.dll` from the game dir. Instantly back to stock.
+
+## Status / next
+
+Phase 2 (instrumentation of the engine load sequence) is developed in
+`coj-gunslinger-vr-staging` and graduates here once proven.
