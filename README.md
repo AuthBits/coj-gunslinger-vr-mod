@@ -14,7 +14,7 @@ gunplay, built on the game's **Chrome Engine 5 / Direct3D 9** foundation.
 CoJ Gunslinger runs Techland's Chrome Engine 5 on Direct3D 9 (32-bit
 process), and it is the first VR conversion attempted for that engine. The
 expected shape (per the
-[engine dossier](https://github.com/)): a 32-bit proxy-DLL foothold
+[engine dossier](https://github.com/AuthBits/coj-gunslinger-vr-engine-research/blob/main/ENGINE-DOSSIER.md)): a 32-bit proxy-DLL foothold
 (`winmm.dll`), a hook on the D3D9 boundary, stereo rendering — ideally
 riding the engine's **built-in NVIDIA 3D Vision per-eye path** if it proves
 out — per-eye submission to SteamVR/OpenXR, then head tracking, then
@@ -32,17 +32,16 @@ controllers. The go/no-go milestone is **owning the rail-driven camera**
 
 Everything for this game lives in six repositories, each with one job — so
 you always know where to look. You are in **coj-gunslinger-vr-mod**.
-(Upstream GitHub remotes are pending creation — links to be added once
-pushed.)
+(GitHub remotes created 2026-08-25.)
 
 | Repository | What lives here |
 | --- | --- |
-| **coj-gunslinger-vr-mod** ← you are here | The mod itself — once code exists, it lands here. **Releases only; ask before pushing.** |
-| coj-gunslinger-vr-dev-archive | Full development history — snapshots, probes, dead ends, raw recon. |
-| coj-gunslinger-vr-modding-notes | Readable field notes / progress ledger. |
-| coj-gunslinger-vr-staging 🔒 | **Private** — unverified WIP builds, cross-machine handoff. |
-| coj-gunslinger-vr-engine-research | Distilled engine reference (dossier) + reusable VR RE playbook. |
-| coj-gunslinger-vr-external-research | Ongoing public-research leads, gathered separately from hands-on modding work. |
+| **[coj-gunslinger-vr-mod](https://github.com/AuthBits/coj-gunslinger-vr-mod)** ← you are here | The mod itself — once code exists, it lands here. **Releases only; ask before pushing.** |
+| [coj-gunslinger-vr-dev-archive](https://github.com/AuthBits/coj-gunslinger-vr-dev-archive) | Full development history — snapshots, probes, dead ends, raw recon. |
+| [coj-gunslinger-vr-modding-notes](https://github.com/AuthBits/coj-gunslinger-vr-modding-notes) | Readable field notes / progress ledger. |
+| [coj-gunslinger-vr-staging](https://github.com/AuthBits/coj-gunslinger-vr-staging) 🔒 | **Private** — unverified WIP builds, cross-machine handoff. |
+| [coj-gunslinger-vr-engine-research](https://github.com/AuthBits/coj-gunslinger-vr-engine-research) | Distilled engine reference (dossier) + reusable VR RE playbook. |
+| [coj-gunslinger-vr-external-research](https://github.com/AuthBits/coj-gunslinger-vr-external-research) | Ongoing public-research leads, gathered separately from hands-on modding work. |
 
 ## Contributing & policy
 
